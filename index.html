@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#B23A27">
+  <title>Aplikasi Invoice</title>
+  <link rel="icon" type="image/png" href="assets/invoice-icon.png">
+  <link rel="apple-touch-icon" href="assets/invoice-icon.png">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    body { font-family: Arial, sans-serif; background: #f1eeec; }
+    .app { width: 100%; height: 100%; display: flex; flex-direction: column; }
+    header {
+      min-height: 54px; display: flex; align-items: center; gap: 10px;
+      padding: 8px 16px; background: #fff; border-bottom: 1px solid #e6dcd8;
+    }
+    header img { width: 34px; height: 34px; border-radius: 9px; }
+    header strong { color: #2b2b2b; font-size: 15px; }
+    header a {
+      margin-left: auto; color: #fff; background: #B23A27; text-decoration: none;
+      padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    }
+    iframe { width: 100%; flex: 1; min-height: 0; border: 0; background: #f1eeec; }
+    @media (max-width: 520px) {
+      header { min-height: 48px; padding: 6px 10px; }
+      header img { width: 30px; height: 30px; }
+      header strong { font-size: 14px; }
+      header a { padding: 7px 9px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <img src="assets/invoice-icon.png" alt="">
+      <strong>Aplikasi Invoice</strong>
+      <a href="https://script.google.com/macros/s/AKfycbwTUI1UZqSQTnPCf39gmqh_h6FlChuSszVdEde2yVnf3phaqegGNC7ZG5p9FxL7UUpVYg/exec" target="_blank" rel="noopener">Buka langsung</a>
+    </header>
+    <iframe
+      src="https://script.google.com/macros/s/AKfycbwTUI1UZqSQTnPCf39gmqh_h6FlChuSszVdEde2yVnf3phaqegGNC7ZG5p9FxL7UUpVYg/exec"
+      title="Aplikasi Invoice"
+      allow="clipboard-read; clipboard-write"
+      loading="eager">
+    </iframe>
+  </div>
+</body>
+</html>

@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aplikasi Invoice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --merah:#B23A27; --merah-tua:#8f2c1d; --tint:#faf1ee;
+    --arang:#2b2b2b; --redup:#6b6f7a; --garis:#e6dcd8;
+    --bg:#f1eeec; --bahaya:#c0392b; --emas:#f5b82e;
+    /* Ukuran font kolom Kepada pada kertas (ubah di sini jika perlu) */
+    --font-nama:17px;       /* nama pelanggan */
+    --font-alamat:14.3px;   /* alamat: 2 poin lebih kecil dari nama */
+    --lh-alamat:1.2;        /* jarak baris alamat dirapatkan */
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:'Poppins',system-ui,sans-serif;background:var(--bg);color:var(--arang);font-size:14px;line-height:1.5}
+  input,textarea,select,button{font-family:inherit}
+
+  /* ---------- Bilah atas ---------- */
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1360px;margin:0 auto;padding:18px 22px 0}
+  .merek{display:flex;align-items:center;gap:12px}
+  .logo{width:42px;height:42px;border-radius:11px;background:var(--merah);display:grid;place-items:center}
+  .logo svg{width:26px;display:block}
+  .merek b{font-size:19px;font-weight:700;display:block;line-height:1.2}
+  .merek span{font-size:12px;color:var(--redup)}
+
+  .app{display:grid;grid-template-columns:minmax(330px,430px) minmax(0,1fr);gap:22px;max-width:1360px;margin:0 auto;padding:18px 22px 28px;align-items:start}
+  @media(max-width:960px){.app{grid-template-columns:1fr;padding:14px 12px 24px}.top{padding:14px 12px 0}}
+
+  /* ---------- Form ---------- */
+  .form{background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(43,43,43,.06),0 12px 32px rgba(43,43,43,.08);overflow:hidden}
+  .blok{padding:16px 18px 6px;border-bottom:1px solid var(--garis)}
+  .blok h2{display:flex;align-items:center;gap:9px;margin:0 0 12px;font-size:14.5px;font-weight:600}
+  .blok h2 i{width:30px;height:30px;border-radius:9px;background:var(--tint);color:var(--merah);display:grid;place-items:center}
+  .blok h2 svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  label{display:block;font-size:12px;font-weight:500;color:var(--redup);margin:0 0 11px}
+  input,textarea,select{width:100%;font-size:13.5px;color:var(--arang);background:#fbf9f8;border:1.5px solid var(--garis);border-radius:10px;padding:9px 11px;margin-top:4px;transition:border-color .15s,background .15s}
+  textarea{resize:vertical;min-height:78px}
+  input:hover,textarea:hover,select:hover{border-color:#d3c4be}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--merah);background:#fff;box-shadow:0 0 0 3px rgba(178,58,39,.15)}
+  .baris2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .centang{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--arang);font-weight:500;cursor:pointer}
+  .centang input{width:auto;margin:0;accent-color:var(--merah)}
+
+  .item{display:grid;grid-template-columns:70px 1fr 34px;gap:7px;background:#f8f4f2;border:1.5px solid var(--garis);border-radius:12px;padding:10px;margin-bottom:9px}
+  .item input{margin:0;background:#fff}
+  .item .uraian{grid-column:1 / -1}
+  .item .jml{grid-column:1 / 3;font-size:12.5px;color:var(--redup);align-self:center;padding-left:2px}
+  .item .jml b{color:var(--arang);font-weight:600}
+  .item .hapus{grid-column:3;grid-row:2;height:100%;min-height:38px;border:1.5px solid var(--garis);background:#fff;border-radius:10px;color:var(--bahaya);cursor:pointer;display:grid;place-items:center;padding:0}
+  .item .hapus:hover{background:#fdeceb;border-color:#f0b7b2}
+  .item .hapus svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .diskon{display:grid;grid-template-columns:1fr 100px;gap:10px}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+  .seg button{border:1.5px solid var(--garis);background:#fff;border-radius:10px;padding:9px 6px;font:600 12.5px 'Poppins',sans-serif;cursor:pointer;color:var(--arang)}
+  .seg button:hover{background:var(--tint)}
+  .seg button[aria-pressed=true]{background:var(--arang);border-color:var(--arang);color:#fff}
+  .seg button[data-status=lunas][aria-pressed=true]{background:#e6f4ea;border-color:#1e7a3c;color:#1e7a3c}
+  .seg button[data-status=belum][aria-pressed=true]{background:var(--tint);border-color:var(--merah);color:var(--merah-tua)}
+  .bantu{font-size:12px;color:var(--redup);margin:-4px 0 12px}
+
+  .btn{font-weight:600;font-size:13.5px;border-radius:10px;padding:10px 16px;border:1.5px solid var(--merah);background:var(--merah);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .15s,transform .05s}
+  .btn:hover{background:var(--merah-tua)}
+  .btn:active{transform:translateY(1px)}
+  .btn.sekunder{background:#fff;color:var(--merah-tua);border-color:var(--garis)}
+  .btn.sekunder:hover{background:var(--tint);border-color:#d9bdb5}
+  .btn.kecil{padding:6px 11px;font-size:12.5px}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  button:focus-visible,.rw:focus-visible{outline:3px solid rgba(178,58,39,.4);outline-offset:2px}
+
+  .ttd-box{border:1.5px dashed #d3b9b1;border-radius:12px;background:#fbf9f8;touch-action:none}
+  #pad{display:block;width:100%;height:auto;cursor:crosshair}
+  .ttd-aksi{display:flex;gap:10px;align-items:center;margin:9px 0 12px;flex-wrap:wrap}
+  .ttd-aksi input[type=file]{width:auto;border:0;padding:0;margin:0;font-size:12px;background:none;color:var(--redup);flex:1;min-width:140px}
+
+  .aksi{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-top:1px solid var(--garis)}
+  #status{width:100%;font-size:12.5px;min-height:18px;color:var(--redup)}
+  #status.err{color:var(--bahaya)}
+  #status:empty{display:none}
+
+  /* ---------- Panggung pratinjau ---------- */
+  .stage{background:linear-gradient(160deg,#37322f 0%,#211f1e 100%);border-radius:20px;padding:18px;color:#d9d2ce;position:sticky;top:16px;box-shadow:0 14px 36px rgba(43,43,43,.3)}
+  @media(max-width:960px){.stage{position:static}}
+  .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px}
+  .bar b{color:#fff;font-weight:600}
+  #halaman{background:rgba(255,255,255,.12);border-radius:999px;padding:3px 12px;font-size:12px;color:#fff}
+  #halaman.lebih{background:var(--emas);color:#3b2a00;font-weight:600}
+  .skala{position:relative;margin:16px auto 0}
+
+  /* ---------- Kertas A5 landscape (210 x 148 mm) ---------- */
+  .kertas{width:210mm;min-height:148mm;display:flex;flex-direction:column;background:#fff;color:var(--arang);
+    padding:9mm 12mm 8mm;font-size:12px;line-height:1.4;transform-origin:top left;
+    box-shadow:0 20px 44px rgba(0,0,0,.45);
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .kop{display:flex;justify-content:space-between;align-items:center;gap:10mm;border-bottom:3px solid var(--merah);padding-bottom:3.2mm}
+  .lockup{display:flex;flex-direction:column;align-items:center;width:max-content;max-width:100mm}
+  .lockup svg{width:26mm;display:block}
+  .lockup .nm{font-weight:700;font-size:20px;line-height:1.1;margin-top:5px;text-align:center;overflow-wrap:anywhere}
+  .lockup .sub{font-weight:500;font-size:9px;letter-spacing:.22em;color:var(--redup)}
+  .lockup i{display:block;width:100%;height:1.5px;background:var(--merah);margin:4px 0 3px}
+  .judul{font-weight:700;font-size:31px;line-height:1;color:var(--merah)}
+
+  .kop-kanan{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .status{border:2px solid;border-radius:6px;padding:2px 11px;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;transform:rotate(-3deg);line-height:1.5}
+  .status.lunas{color:#1e7a3c;border-color:#1e7a3c}
+  .status.belum{color:var(--merah);border-color:var(--merah)}
+  .baris-kepada{display:flex;justify-content:space-between;align-items:flex-start;gap:8mm;margin:4mm 0 3.5mm}
+  .kep{min-width:0}
+  .kep small{display:block;font-size:11px;color:var(--redup);line-height:1.3}
+  .kn{font-weight:600;font-size:var(--font-nama);line-height:1.25;overflow-wrap:anywhere}
+  .ka{font-weight:400;font-size:var(--font-alamat);line-height:var(--lh-alamat);color:#4a4f5c;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:1px}
+  .meta{text-align:right;font-size:11.5px;color:var(--redup);line-height:1.35;flex:none}
+  .meta b{display:block;color:var(--arang);font-size:12.5px;font-weight:600}
+
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{font-size:11.5px;font-weight:600;color:var(--merah);padding:5px 8px;text-align:left;border-bottom:2px solid var(--merah)}
+  td{padding:5px 8px;vertical-align:top;overflow-wrap:anywhere}
+  tbody tr:nth-child(odd) td{background:var(--tint)}
+  tr{break-inside:avoid}
+  .n{text-align:right;white-space:nowrap} th.n{text-align:right}
+
+  .kaki{margin-top:auto;padding-top:4mm;display:grid;grid-template-columns:1fr 58mm 42mm;gap:5mm;align-items:end;break-inside:avoid}
+  .bayar{border:1.2px solid var(--merah);border-radius:2mm;padding:6px 10px;font-size:11.5px;min-height:20mm}
+  .bayar h4{margin:0 0 3px;color:var(--merah);font-weight:600;font-size:11.5px}
+  .bayar dl{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;margin:0}
+  .bayar dt{color:var(--redup);font-size:11px}
+  .bayar dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+  .bayar .rek{letter-spacing:.04em}
+  .bayar .cat{margin-top:3px;padding-top:3px;border-top:1px dashed var(--garis);font-weight:400;font-size:11px;color:#4a4f5c;white-space:pre-wrap;overflow-wrap:anywhere}
+  .salin{margin-left:6px;border:1px solid var(--merah);background:#fff;color:var(--merah-tua);border-radius:999px;font:600 10px/1 'Poppins',sans-serif;padding:3px 8px;cursor:pointer;vertical-align:1px;letter-spacing:0}
+  .salin:hover{background:var(--tint)}
+  .rek-baris{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+  .rek-baris .btn{height:41px;margin-bottom:11px}
+  .total{font-size:12px}
+  .total div{display:flex;justify-content:space-between;padding:1px 6px}
+  .total .akhir{margin-top:4px;border-top:1.5px solid var(--arang);padding:6px 6px 0;font-weight:700;font-size:17px;color:var(--merah)}
+  .tt{text-align:center;font-size:11px}
+  .tt small{color:var(--redup)}
+  .tt .gbr{height:14mm;display:flex;align-items:flex-end;justify-content:center;position:relative}
+  .tt .gbr.ada-stempel{height:20mm}
+  .stempel{position:absolute;left:-3mm;bottom:-1mm;width:22mm;height:22mm;mix-blend-mode:multiply;transform:rotate(-10deg);opacity:.92;pointer-events:none}
+  .tt img{max-height:14mm;max-width:100%}
+  .tt .garis{border-top:1px solid var(--arang);padding-top:3px;font-weight:600;font-size:12px;min-height:21px}
+  .kosong{color:#b7b0ac;font-weight:400}
+
+  /* ---------- Riwayat ---------- */
+  dialog{border:0;border-radius:16px;padding:0;width:min(520px,92vw);color:var(--arang);box-shadow:0 20px 60px rgba(43,43,43,.4)}
+  dialog::backdrop{background:rgba(33,31,30,.55)}
+  .dlg-h{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--garis);font-weight:600;font-size:15px}
+  .dlg-b{max-height:60vh;overflow:auto}
+  .rw{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--garis);background:#fff;padding:12px 18px;font:inherit;font-size:13.5px;cursor:pointer;color:inherit}
+  .rw:hover{background:var(--tint)}
+  .rw small{color:var(--redup);display:block}
+  .rw b{white-space:nowrap;color:var(--merah-tua);font-weight:600}
+  .dlg-b p{padding:18px;margin:0;color:var(--redup)}
+
+  /* ---------- Cetak: A5 landscape ---------- */
+  @page{size:A5 landscape;margin:0}
+  @media print{
+    html,body{background:#fff;width:210mm}
+    .top,.form,.bar,dialog{display:none!important}
+    .app{display:block;padding:0;max-width:none}
+    .stage{background:none;padding:0;border-radius:0;box-shadow:none;position:static}
+    .skala{width:auto!important;height:auto!important;margin:0}
+    .kertas{transform:none!important;box-shadow:none;width:210mm}
+    .kosong{visibility:hidden}
+    .salin{display:none!important}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="merek">
+    <div class="logo">
+      <svg viewBox="26 3 112 40" aria-hidden="true"><g fill="#fff"><rect x="64" y="3" width="36" height="12"/><rect x="45" y="17" width="36" height="12"/><rect x="83" y="17" width="36" height="12"/><rect x="26" y="31" width="36" height="12"/><rect x="64" y="31" width="36" height="12"/><rect x="102" y="31" width="36" height="12"/></g></svg>
+    </div>
+    <div><b>Aplikasi Invoice</b><span>Cetak ke kertas A5 landscape</span></div>
+  </div>
+  <button type="button" class="btn js-cetak">
+    <svg viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg>
+    Cetak / PDF
+  </button>
+</header>
+
+<div class="app">
+
+  <!-- ===== FORM ===== -->
+  <section class="form" aria-label="Isi invoice">
+
+    <div class="blok">
+      <h2><i><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9c0 1.5 1.5 2.5 2.7 2.5S9.3 10.5 9.3 9c0 1.5 1.4 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.4 2.5 2.6 2.5S20 10.5 20 9"/></svg></i>Nama toko</h2>
+      <label>Nama toko
+        <input id="toko" placeholder="Contoh: Toko Bangunan UBJ JAYA" autocomplete="off">
+      </label>
+      <label class="centang"><input type="checkbox" id="logo" checked>Tampilkan logo tumpukan bata</label>
+      <div class="baris2" style="margin-top:11px">
+        <label>Nomor invoice <input id="nomor" placeholder="Otomatis"></label>
+        <label>Tanggal <input id="tanggal" type="date"></label>
+      </div>
+    </div>
+
+    <div class="blok">
+      <h2><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></i>Kepada</h2>
+      <label>Baris pertama nama pelanggan, baris berikutnya alamat
+        <textarea id="kepada" placeholder="Bpk. Suwarjo&#10;Graha Dewata Estate blok LL 3 no 1, Landungsari, Dau, Malang"></textarea>
+      </label>
+    </div>
+
+    <div class="blok">
+      <h2><i><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></i>Uraian</h2>
+      <div id="daftar"></div>
+      <button type="button" class="btn sekunder kecil" id="tambah" style="margin-bottom:14px">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Tambah item
+      </button>
+    </div>
+
+    <div class="blok">
+      <h2><i><svg viewBox="0 0 24 24"><path d="M20 13l-7 7-9-9V4h7z"/><circle cx="8" cy="8" r="1"/></svg></i>Diskon</h2>
+      <div class="diskon">
+        <label>Besar diskon <input id="diskon" type="number" min="0" step="any" value="0" inputmode="decimal"></label>
+        <label>Satuan
+          <select id="tipe"><option value="persen">%</option><option value="rupiah">Rp</option></select>
+        </label>
+      </div>
+    </div>
+
+    <div class="blok">
+      <h2><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg></i>Status pembayaran</h2>
+      <div class="seg" role="group" aria-label="Status pembayaran">
+        <button type="button" data-status="lunas">Lunas</button>
+        <button type="button" data-status="belum">Belum bayar</button>
+        <button type="button" data-status="">Tanpa status</button>
+      </div>
+      <p class="bantu">Status tampil di kop invoice. Pilih Tanpa status untuk menghilangkannya.</p>
+    </div>
+
+    <div class="blok">
+      <h2><i><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg></i>Metode pembayaran</h2>
+      <label>Bank
+        <input id="bank" list="daftarBank" placeholder="BCA" autocomplete="off">
+      </label>
+      <datalist id="daftarBank"><option value="BCA"><option value="BRI"><option value="BNI"><option value="Mandiri"><option value="BSI"><option value="CIMB Niaga"><option value="Permata"><option value="BTN"><option value="Jago"><option value="SeaBank"></datalist>
+      <div class="rek-baris">
+        <label>Nomor rekening <input id="noRek" inputmode="numeric" placeholder="1234567890" autocomplete="off"></label>
+        <button type="button" class="btn sekunder kecil" id="salinRek">Salin</button>
+      </div>
+      <label>Nama rekening <input id="namaRek" placeholder="AGUNG SETIAWAN" autocomplete="off"></label>
+      <label>Catatan pembayaran (opsional)
+        <textarea id="catatan" style="min-height:56px" placeholder="Jatuh tempo 7 hari"></textarea>
+      </label>
+    </div>
+
+    <div class="blok" style="border-bottom:0">
+      <h2><i><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg></i>Tanda tangan</h2>
+      <label>Nama penandatangan <input id="ttdNama" placeholder="Nama pemilik atau kasir" autocomplete="off"></label>
+      <label class="centang" style="margin-bottom:12px"><input type="checkbox" id="stempel" checked>Tampilkan stempel bulat biru di atas tanda tangan</label>
+      <div class="ttd-box"><canvas id="pad" width="500" height="170" aria-label="Area tanda tangan"></canvas></div>
+      <div class="ttd-aksi">
+        <button type="button" class="btn sekunder kecil" id="hapusTtd">Hapus tanda tangan</button>
+        <input type="file" id="unggahTtd" accept="image/*" aria-label="Unggah gambar tanda tangan">
+      </div>
+    </div>
+
+    <div class="aksi">
+      <button type="button" class="btn" id="simpan">
+        <svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg>Simpan ke Sheet
+      </button>
+      <button type="button" class="btn sekunder js-cetak">
+        <svg viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg>Cetak / PDF
+      </button>
+      <button type="button" class="btn sekunder" id="riwayat">Riwayat</button>
+      <button type="button" class="btn sekunder" id="baru">Invoice baru</button>
+      <div id="status" role="status"></div>
+    </div>
+  </section>
+
+  <!-- ===== PRATINJAU ===== -->
+  <section class="stage" id="stage" aria-label="Pratinjau invoice">
+    <div class="bar"><span><b>Pratinjau</b> &nbsp;A5 landscape, 210 &times; 148 mm</span><span id="halaman">1 halaman</span></div>
+    <div class="skala" id="skala"><div class="kertas" id="kertas"></div></div>
+  </section>
+</div>
+
+<dialog id="dlg">
+  <div class="dlg-h"><span>Riwayat invoice</span><button type="button" class="btn sekunder kecil" id="tutup">Tutup</button></div>
+  <div class="dlg-b" id="dlgIsi"></div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const rp = n => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID');
+const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tglIndo = iso => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'}) : '';
+const hariIni = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const ada = typeof google !== 'undefined' && google.script && google.script.run;
+const MM = 96 / 25.4;
+
+const PIRAMIDA = '<svg viewBox="26 3 112 40" aria-hidden="true"><rect x="64" y="3" width="36" height="12" fill="#2b2b2b"/><g fill="#B23A27"><rect x="45" y="17" width="36" height="12"/><rect x="83" y="17" width="36" height="12"/><rect x="26" y="31" width="36" height="12"/><rect x="64" y="31" width="36" height="12"/><rect x="102" y="31" width="36" height="12"/></g></svg>';
+
+let items = [{u:'', q:1, h:0}];
+let ttd = '';
+let statusBayar = '';
+
+/* ---------- Pengaturan yang diingat di perangkat ini ---------- */
+function simpanPengaturan() {
+  try {
+    localStorage.setItem('invoice_set', JSON.stringify({
+      toko: $('toko').value, bank: $('bank').value, noRek: $('noRek').value, namaRek: $('namaRek').value, catatan: $('catatan').value, ttdNama: $('ttdNama').value, ttd: ttd, logo: $('logo').checked, stempel: $('stempel').checked
+    }));
+  } catch (e) {}
+}
+function muatPengaturan() {
+  try {
+    const s = JSON.parse(localStorage.getItem('invoice_set') || '{}');
+    $('toko').value = s.toko || '';
+    $('bank').value = s.bank || '';
+    $('noRek').value = s.noRek || '';
+    $('namaRek').value = s.namaRek || '';
+    $('catatan').value = s.catatan || s.bayar || '';
+    $('ttdNama').value = s.ttdNama || '';
+    $('logo').checked = s.logo !== false;
+    $('stempel').checked = s.stempel !== false;
+    ttd = s.ttd || '';
+  } catch (e) {}
+}
+
+/* ---------- Daftar item ---------- */
+const IKON_HAPUS = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function gambarItem() {
+  $('daftar').innerHTML = items.map((it, i) => `
+    <div class="item">
+      <input class="uraian" data-i="${i}" data-k="u" placeholder="Uraian barang atau jasa" value="${esc(it.u)}" aria-label="Uraian item ${i + 1}">
+      <input data-i="${i}" data-k="q" type="number" min="0" step="any" value="${it.q}" inputmode="decimal" aria-label="Jumlah">
+      <input data-i="${i}" data-k="h" type="number" min="0" step="any" value="${it.h || ''}" placeholder="Harga satuan" inputmode="decimal" aria-label="Harga satuan">
+      <span></span>
+      <span class="jml">Jumlah <b>${rp((it.q || 0) * (it.h || 0))}</b></span>
+      <button type="button" class="hapus" data-hapus="${i}" aria-label="Hapus item ${i + 1}">${IKON_HAPUS}</button>
+    </div>`).join('');
+}
+$('daftar').addEventListener('input', e => {
+  const i = e.target.dataset.i, k = e.target.dataset.k;
+  if (i == null) return;
+  items[i][k] = (k === 'u') ? e.target.value : parseFloat(e.target.value) || 0;
+  e.target.closest('.item').querySelector('.jml b').textContent = rp((items[i].q || 0) * (items[i].h || 0));
+  render();
+});
+$('daftar').addEventListener('click', e => {
+  const t = e.target.closest('[data-hapus]');
+  if (!t) return;
+  items.splice(+t.dataset.hapus, 1);
+  if (!items.length) items.push({u:'', q:1, h:0});
+  gambarItem(); render();
+});
+$('tambah').onclick = () => {
+  items.push({u:'', q:1, h:0}); gambarItem(); render();
+  const x = $('daftar').querySelectorAll('.uraian'); x[x.length - 1].focus();
+};
+
+/* ---------- Hitung & pratinjau ---------- */
+function hitung() {
+  const sub = items.reduce((a, it) => a + (it.q || 0) * (it.h || 0), 0);
+  const d = parseFloat($('diskon').value) || 0;
+  const disk = $('tipe').value === 'persen' ? sub * Math.min(d, 100) / 100 : Math.min(d, sub);
+  return {sub, disk, total: sub - disk, d};
+}
+function logoToko() {
+  const nama = $('toko').value.trim();
+  let utama = nama, sub = '';
+  const m = nama.match(/^toko bangunan\s+(.+)$/i);
+  if (m) { utama = m[1]; sub = 'Toko Bangunan'; }
+  return `<div class="lockup">${$('logo').checked ? PIRAMIDA : ''}
+    <div class="nm">${nama ? esc(utama) : '<span class="kosong">Nama toko</span>'}</div>
+    ${sub ? `<i></i><div class="sub">${sub}</div>` : ''}</div>`;
+}
+function render() {
+  const h = hitung();
+  const baris = items.filter(it => it.u || it.h);
+  const isi = baris.length
+    ? baris.map(it => `<tr><td>${esc(it.u)}</td><td class="n">${String(it.q).replace('.', ',')}</td><td class="n">${rp(it.h)}</td><td class="n">${rp((it.q || 0) * (it.h || 0))}</td></tr>`).join('')
+    : `<tr><td colspan="4" class="kosong">Belum ada item</td></tr>`;
+  const labelDiskon = $('tipe').value === 'persen' ? `Diskon (${h.d}%)` : 'Diskon';
+  const bank = $('bank').value.trim(), rek = $('noRek').value.trim(), an = $('namaRek').value.trim(), cat = $('catatan').value.trim();
+  const bayarHtml = (bank || rek || an || cat)
+    ? `<dl>${bank ? `<dt>Bank</dt><dd>${esc(bank)}</dd>` : ''}${rek ? `<dt>No. rekening</dt><dd><span class="rek">${esc(rek)}</span><button type="button" class="salin" data-salin="${esc(rek)}">Salin</button></dd>` : ''}${an ? `<dt>Nama rekening</dt><dd>${esc(an)}</dd>` : ''}</dl>${cat ? `<div class="cat">${esc(cat)}</div>` : ''}`
+    : '<span class="kosong">-</span>';
+  const kep = $('kepada').value.split('\n');
+  const nama = kep[0].trim();
+  const alamat = kep.slice(1).join('\n').trim();
+  $('kertas').innerHTML = `
+    <div class="kop">
+      ${logoToko()}
+      <div class="kop-kanan">
+        <div class="judul">Invoice</div>
+        ${statusBayar ? `<div class="status ${statusBayar}">${statusBayar === 'lunas' ? 'Lunas' : 'Belum bayar'}</div>` : ''}
+      </div>
+    </div>
+    <div class="baris-kepada">
+      <div class="kep"><small>Kepada</small>
+        <div class="kn">${nama ? esc(nama) : '<span class="kosong">Nama pelanggan</span>'}</div>
+        ${alamat ? `<div class="ka">${esc(alamat)}</div>` : ''}
+      </div>
+      <div class="meta"><b>${esc($('nomor').value)}</b>${tglIndo($('tanggal').value)}</div>
+    </div>
+    <table>
+      <thead><tr><th>Uraian</th><th class="n">Jml</th><th class="n">Harga</th><th class="n">Jumlah</th></tr></thead>
+      <tbody>${isi}</tbody>
+    </table>
+    <div class="kaki">
+      <div class="bayar"><h4>Metode pembayaran</h4>${bayarHtml}</div>
+      <div class="total">
+        <div><span>Subtotal</span><span>${rp(h.sub)}</span></div>
+        ${h.disk > 0 ? `<div><span>${labelDiskon}</span><span>- ${rp(h.disk)}</span></div>` : ''}
+        <div class="akhir"><span>Total</span><span>${rp(h.total)}</span></div>
+      </div>
+      <div class="tt"><small>Hormat kami</small>
+        <div class="gbr${$('stempel').checked ? ' ada-stempel' : ''}">${$('stempel').checked ? stempelSvg() : ''}${ttd ? `<img src="${ttd}" alt="Tanda tangan">` : ''}</div>
+        <div class="garis">${esc($('ttdNama').value)}</div>
+      </div>
+    </div>`;
+  fit();
+}
+/* Kecilkan kertas agar muat di layar; hitung jumlah halaman A5 */
+function fit() {
+  const k = $('kertas'), sk = $('skala'), st = $('stage');
+  const cs = getComputedStyle(st);
+  const avail = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const lebar = k.offsetWidth;
+  const s = Math.min(1, avail / lebar);
+  k.style.transform = 'scale(' + s + ')';
+  sk.style.width = lebar * s + 'px';
+  sk.style.height = k.offsetHeight * s + 'px';
+  const hal = Math.max(1, Math.ceil((k.offsetHeight - 2) / (148 * MM)));
+  const el = $('halaman');
+  el.textContent = hal + (hal === 1 ? ' halaman' : ' halaman (item terlalu banyak untuk 1 lembar)');
+  el.className = hal > 1 ? 'lebih' : '';
+}
+window.addEventListener('resize', fit);
+['toko','nomor','tanggal','kepada','diskon','tipe','bank','noRek','namaRek','catatan','ttdNama','logo','stempel'].forEach(id => {
+  $(id).addEventListener('input', () => { render(); if (['toko','bank','noRek','namaRek','catatan','ttdNama','logo','stempel'].includes(id)) simpanPengaturan(); });
+});
+
+/* ---------- Tanda tangan ---------- */
+const pad = $('pad'), cx = pad.getContext('2d');
+cx.lineWidth = 2.8; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#1d1d1d';
+let gambar = false;
+const titik = e => { const r = pad.getBoundingClientRect(); return {x: (e.clientX - r.left) * pad.width / r.width, y: (e.clientY - r.top) * pad.height / r.height}; };
+pad.addEventListener('pointerdown', e => { gambar = true; pad.setPointerCapture(e.pointerId); const p = titik(e); cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x + .1, p.y + .1); cx.stroke(); });
+pad.addEventListener('pointermove', e => { if (!gambar) return; const p = titik(e); cx.lineTo(p.x, p.y); cx.stroke(); });
+const selesai = () => { if (!gambar) return; gambar = false; ttd = pad.toDataURL('image/png'); simpanPengaturan(); render(); };
+pad.addEventListener('pointerup', selesai);
+pad.addEventListener('pointercancel', selesai);
+function gambarUlangTtd() {
+  cx.clearRect(0, 0, pad.width, pad.height);
+  if (!ttd) return;
+  const im = new Image();
+  im.onload = () => cx.drawImage(im, 0, 0, pad.width, pad.height);
+  im.src = ttd;
+}
+$('hapusTtd').onclick = () => { ttd = ''; cx.clearRect(0, 0, pad.width, pad.height); simpanPengaturan(); render(); };
+$('unggahTtd').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      cx.clearRect(0, 0, pad.width, pad.height);
+      const sk = Math.min(pad.width / im.width, pad.height / im.height);
+      const w = im.width * sk, h = im.height * sk;
+      cx.drawImage(im, (pad.width - w) / 2, (pad.height - h) / 2, w, h);
+      ttd = pad.toDataURL('image/png'); simpanPengaturan(); render();
+    };
+    im.src = fr.result;
+  };
+  fr.readAsDataURL(f); e.target.value = '';
+};
+
+/* ---------- Aksi ---------- */
+function pesan(t, err) { const s = $('status'); s.textContent = t; s.className = err ? 'err' : ''; }
+function ringkasBayar() {
+  return [$('bank').value.trim(), $('noRek').value.trim(), $('namaRek').value.trim() ? 'a.n. ' + $('namaRek').value.trim() : '', $('catatan').value.trim()].filter(Boolean).join(' | ');
+}
+function kumpulkan() {
+  return {
+    toko: $('toko').value.trim(), nomor: $('nomor').value.trim(), tanggal: $('tanggal').value,
+    kepada: $('kepada').value.trim(), items: items.filter(it => it.u || it.h),
+    diskon: parseFloat($('diskon').value) || 0, tipe: $('tipe').value,
+    bank: $('bank').value.trim(), noRek: $('noRek').value.trim(), namaRek: $('namaRek').value.trim(), catatan: $('catatan').value.trim(),
+    bayar: ringkasBayar(), ttdNama: $('ttdNama').value.trim(), status: statusBayar
+  };
+}
+$('simpan').onclick = () => {
+  const d = kumpulkan();
+  if (!d.toko) return pesan('Isi nama toko dulu.', true);
+  if (!d.kepada) return pesan('Isi kolom Kepada dulu.', true);
+  if (!d.items.length) return pesan('Tambahkan minimal satu item.', true);
+  if (!ada) return pesan('Simpan hanya berjalan di Web App Apps Script.', true);
+  $('simpan').disabled = true; pesan('Menyimpan...');
+  google.script.run
+    .withSuccessHandler(r => { $('simpan').disabled = false; $('nomor').value = r.nomor; render(); pesan('Tersimpan: ' + r.nomor); })
+    .withFailureHandler(e => { $('simpan').disabled = false; pesan('Gagal menyimpan: ' + e.message, true); })
+    .simpanInvoice(d);
+};
+document.querySelectorAll('.js-cetak').forEach(b => b.onclick = () => {
+  pesan('Di jendela cetak, pilih ukuran A5, landscape, dan aktifkan "Background graphics". Untuk file, pilih "Simpan sebagai PDF".');
+  window.print();
+});
+
+function nomorBaru() {
+  if (!ada) return;
+  google.script.run.withSuccessHandler(n => { $('nomor').value = n; render(); }).nomorBerikutnya();
+}
+$('baru').onclick = () => {
+  items = [{u:'', q:1, h:0}]; $('kepada').value = ''; $('diskon').value = 0; $('nomor').value = ''; statusBayar = ''; syncStatus();
+  $('tanggal').value = hariIni(); gambarItem(); render(); nomorBaru(); pesan('');
+};
+
+$('riwayat').onclick = () => {
+  if (!ada) return pesan('Riwayat hanya berjalan di Web App Apps Script.', true);
+  $('dlgIsi').innerHTML = '<p>Memuat...</p>'; $('dlg').showModal();
+  google.script.run
+    .withSuccessHandler(list => {
+      $('dlgIsi').innerHTML = list.length
+        ? list.map(r => `<button type="button" class="rw" data-no="${esc(r.nomor)}"><span>${esc(r.nomor)}<small>${esc(r.kepada.split('\n')[0])} &middot; ${esc(r.tanggal)}</small></span><b>${rp(r.total)}</b></button>`).join('')
+        : '<p>Belum ada invoice tersimpan.</p>';
+    })
+    .withFailureHandler(e => { $('dlgIsi').innerHTML = '<p>Gagal memuat: ' + esc(e.message) + '</p>'; })
+    .daftarRiwayat();
+};
+$('dlgIsi').addEventListener('click', e => {
+  const b = e.target.closest('[data-no]'); if (!b) return;
+  google.script.run.withSuccessHandler(d => {
+    if (!d) return pesan('Data invoice tidak ditemukan.', true);
+    $('toko').value = d.toko || ''; $('nomor').value = d.nomor; $('tanggal').value = d.tanggal;
+    $('kepada').value = d.kepada || ''; items = d.items && d.items.length ? d.items : [{u:'', q:1, h:0}];
+    $('diskon').value = d.diskon || 0; $('tipe').value = d.tipe || 'persen';
+    $('bank').value = d.bank || ''; $('noRek').value = d.noRek || ''; $('namaRek').value = d.namaRek || '';
+    $('catatan').value = d.catatan || ((d.bank || d.noRek || d.namaRek) ? '' : (d.bayar || ''));
+    $('ttdNama').value = d.ttdNama || '';
+    statusBayar = d.status || ''; syncStatus();
+    gambarItem(); render(); $('dlg').close(); pesan('Membuka ' + d.nomor);
+  }).bukaInvoice(b.dataset.no);
+});
+$('tutup').onclick = () => $('dlg').close();
+
+/* ---------- Stempel bulat biru ---------- */
+function stempelSvg() {
+  const nama = $('toko').value.trim() || 'Nama toko';
+  const m = nama.match(/^toko bangunan\s+(.+)$/i);
+  const atas = (m ? m[1] : nama).toUpperCase();
+  const bawah = m ? 'TOKO BANGUNAN' : '';
+  const uk = Math.max(4.6, Math.min(10, 84 / (atas.length * 0.8)));
+  return `<svg class="stempel" viewBox="0 0 100 100" aria-hidden="true">
+    <defs><path id="stA" d="M19,50 A31,31 0 0 1 81,50"/><path id="stB" d="M12,50 A38,38 0 0 0 88,50"/></defs>
+    <g fill="none" stroke="#1d4fb8"><circle cx="50" cy="50" r="47" stroke-width="2.6"/><circle cx="50" cy="50" r="43.5" stroke-width=".9"/><circle cx="50" cy="50" r="26" stroke-width="1"/></g>
+    <g fill="#1d4fb8" font-family="Poppins,sans-serif" font-weight="700" text-anchor="middle">
+      <text font-size="${uk}" letter-spacing=".5"><textPath href="#stA" startOffset="50%">${esc(atas)}</textPath></text>
+      ${bawah ? `<text font-size="6.4" letter-spacing="1"><textPath href="#stB" startOffset="50%">${bawah}</textPath></text>` : ''}
+      <circle cx="15" cy="50" r="1.4"/><circle cx="85" cy="50" r="1.4"/>
+      <g transform="translate(36 45) scale(.25) translate(-26 -3)"><rect x="64" y="3" width="36" height="12"/><rect x="45" y="17" width="36" height="12"/><rect x="83" y="17" width="36" height="12"/><rect x="26" y="31" width="36" height="12"/><rect x="64" y="31" width="36" height="12"/><rect x="102" y="31" width="36" height="12"/></g>
+    </g></svg>`;
+}
+
+/* ---------- Status pembayaran ---------- */
+function syncStatus() {
+  document.querySelectorAll('.seg [data-status]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.status === statusBayar)));
+}
+document.querySelector('.seg').addEventListener('click', e => {
+  const b = e.target.closest('[data-status]'); if (!b) return;
+  statusBayar = b.dataset.status; syncStatus(); render();
+});
+
+/* ---------- Salin nomor rekening ---------- */
+function salin(teks, tombol) {
+  const v = /^[\d\s-]+$/.test(teks) ? teks.replace(/[\s-]/g, '') : teks;
+  const sukses = () => {
+    if (tombol) { tombol.textContent = 'Tersalin'; setTimeout(() => { tombol.textContent = 'Salin'; }, 1500); }
+    pesan('Nomor rekening disalin: ' + v);
+  };
+  const cadangan = () => {
+    const a = document.createElement('textarea');
+    a.value = v; a.style.position = 'fixed'; a.style.opacity = '0';
+    document.body.appendChild(a); a.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    a.remove();
+    ok ? sukses() : pesan('Tidak bisa menyalin otomatis. Salin manual: ' + v, true);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(sukses).catch(cadangan);
+  else cadangan();
+}
+$('kertas').addEventListener('click', e => {
+  const b = e.target.closest('[data-salin]');
+  if (b) salin(b.dataset.salin, b);
+});
+$('salinRek').onclick = () => {
+  const v = $('noRek').value.trim();
+  if (!v) return pesan('Isi nomor rekening dulu.', true);
+  salin(v, $('salinRek'));
+};
+
+/* ---------- Mulai ---------- */
+muatPengaturan();
+$('tanggal').value = hariIni();
+syncStatus(); gambarItem(); gambarUlangTtd(); render(); nomorBaru();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+</script>
+</body>
+</html>
